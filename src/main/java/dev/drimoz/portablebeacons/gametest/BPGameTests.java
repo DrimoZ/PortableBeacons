@@ -532,21 +532,24 @@ public final class BPGameTests {
     }
 
     /**
-     * The creative beacon burns nothing, and Discretion II hides an effect it already projects:
-     * vanilla's merge takes the new particle and icon flags over the running instance.
+     * The creative beacon burns nothing, reaches level X past speed.json's own cap of V, and
+     * Discretion II hides an effect it already projects: vanilla's merge takes the new particle and
+     * icon flags over the running instance.
      */
     public static void aCreativeBeaconHidesItsEffectsUnderDiscretion(GameTestHelper helper) {
         run(helper, cleanup -> {
             ServerPlayer carrier = spawnPlayer(helper, cleanup);
             ItemStack beacon = new ItemStack(BPItems.BEACON_CREATIVE.get());
             PortableBeaconItem.setState(beacon, new BeaconState(
-                    List.of(new EffectSlotConfig(SPEED, 0, true, AuraMode.SELF)), 0, true, 0));
+                    List.of(new EffectSlotConfig(SPEED, 9, true, AuraMode.SELF)), 0, true, 0));
             carrier.getInventory().setItem(0, beacon);
 
             BeaconTicker.tickPlayer(carrier);
             helper.assertTrue(carrier.getEffect(MobEffects.SPEED) != null
                             && carrier.getEffect(MobEffects.SPEED).isVisible(),
                     "the creative beacon did not project its effect without fuel");
+            helper.assertTrue(carrier.getEffect(MobEffects.SPEED).getAmplifier() == 9,
+                    "the creative beacon clipped Speed X to " + carrier.getEffect(MobEffects.SPEED));
 
             install(carrier.getInventory().getItem(0), DISCRETION, 2);
             BeaconTicker.tickPlayer(carrier);
