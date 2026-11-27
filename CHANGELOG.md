@@ -3,7 +3,10 @@
 All notable changes to this project are documented here, newest first.
 Versions follow `{mod version}+{minecraft version}`.
 
-## Unreleased
+## 2.2.0
+
+One release for **1.21.1, 26.1 and 26.2**, with the same content on all three. Nothing in a world or
+a datapack has to change: the new tier field is optional and defaults to the old behaviour.
 
 ### Changed
 - **The Creative Beacon reaches level X on every effect.** It promised every level but each effect's
