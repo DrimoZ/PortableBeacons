@@ -80,6 +80,21 @@ class SanitizeTest {
         assertEquals(0, result.effects().getFirst().amplifier());
     }
 
+    /** Regression: the creative beacon's level X was clipped to each effect's own cap. */
+    @Test
+    void aTierThatIgnoresEffectCapsKeepsLevelsPastThem() {
+        BeaconState state = new BeaconState(List.of(slot(SPEED, 9, AuraMode.SELF)), 0, true, 0);
+        BeaconResolver.Lookup<AugmentDef> noAugments = key -> Optional.empty();
+
+        for (boolean uncapped : new boolean[] {true, false}) {
+            BeaconTierDef tier = new BeaconTierDef(4, 2, 3, 16.0, 12000, 9, 1, List.of(), List.of(), 0.0, uncapped);
+            BeaconStats stats = BeaconResolver.resolve(tier, List.of(), noAugments);
+
+            assertEquals(uncapped ? 9 : SPEED_DEF.maxAmplifier(),
+                    BeaconResolver.sanitize(state, stats, EFFECTS, tier).effects().getFirst().amplifier());
+        }
+    }
+
     @Test
     void auraFallsBackToSelfWhenTheModeIsNoLongerUnlocked() {
         BeaconTierDef tier = tier(1, 1, List.of());

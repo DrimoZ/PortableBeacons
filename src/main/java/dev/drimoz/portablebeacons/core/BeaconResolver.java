@@ -117,7 +117,8 @@ public final class BeaconResolver {
                 Math.max(0.0, solarCharge),
                 Math.max(0, lingerSeconds),
                 Math.clamp(lastStand, 0, 4),
-                Math.clamp(markHostiles, 0, 2));
+                Math.clamp(markHostiles, 0, 2),
+                tier.ignoreEffectCaps());
     }
 
     /**
@@ -169,7 +170,7 @@ public final class BeaconResolver {
     }
 
     private static int reachable(BeaconEffectDef def, BeaconStats stats, ResourceKey<BeaconEffectDef> key) {
-        return Math.min(def.maxAmplifier(), stats.maxAmplifierFor(key));
+        return stats.amplifierCap(def, key);
     }
 
     /**
@@ -344,7 +345,7 @@ public final class BeaconResolver {
                     || !tier.allows(slot.effect(), maybeDef.get())) {
                 continue;
             }
-            int amplifierCap = Math.min(maybeDef.get().maxAmplifier(), stats.maxAmplifierFor(slot.effect()));
+            int amplifierCap = stats.amplifierCap(maybeDef.get(), slot.effect());
             AuraMode aura = stats.allows(slot.aura()) ? slot.aura() : AuraMode.SELF;
             kept.add(slot.withAmplifier(Math.clamp(slot.amplifier(), 0, amplifierCap))
                     .withAura(aura));

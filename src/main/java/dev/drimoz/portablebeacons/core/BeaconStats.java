@@ -23,6 +23,7 @@ import java.util.Set;
  * @param lingerSeconds        seconds added to every effect the beacon applies
  * @param lastStandLevel       Resistance level granted when the carrier drops low; 0 for none
  * @param markHostiles         1 makes monsters in reach glow, 2 slows them too; 0 for none
+ * @param ignoresEffectCaps    the tier's {@code ignore_effect_caps}: effects' own ceilings do not apply
  */
 public record BeaconStats(
         int effectSlots,
@@ -43,7 +44,8 @@ public record BeaconStats(
         double solarChargePerSecond,
         int lingerSeconds,
         int lastStandLevel,
-        int markHostiles
+        int markHostiles,
+        boolean ignoresEffectCaps
 ) {
     public BeaconStats {
         effectAmplifierBonus = Map.copyOf(effectAmplifierBonus);
@@ -57,7 +59,7 @@ public record BeaconStats(
                        boolean hideParticles, boolean hideIcon) {
         this(effectSlots, augmentSlots, range, fuelCapacity, maxAmplifier, fuelMultiplier, auraCostMultiplier,
                 freeEffectSlots, movingCostMultiplier, stillCostMultiplier, allowedAuraModes, hideParticles,
-                hideIcon, Map.of(), Map.of(), 0.0, 0, 0, 0);
+                hideIcon, Map.of(), Map.of(), 0.0, 0, 0, 0, false);
     }
 
     /**
@@ -73,12 +75,21 @@ public record BeaconStats(
                 fuelMultiplier * Math.max(0.0, costFactor), auraCostMultiplier, freeEffectSlots,
                 movingCostMultiplier, stillCostMultiplier, allowedAuraModes, hideParticles, hideIcon,
                 effectAmplifierBonus, effectCostMultipliers, solarChargePerSecond, lingerSeconds,
-                lastStandLevel, markHostiles);
+                lastStandLevel, markHostiles, ignoresEffectCaps);
     }
 
     /** The level ceiling for one effect: the beacon's, plus whatever a targeted augment adds. */
     public int maxAmplifierFor(ResourceKey<BeaconEffectDef> effect) {
         return Math.clamp(maxAmplifier + effectAmplifierBonus.getOrDefault(effect, 0), 0, MAX_AMPLIFIER);
+    }
+
+    /**
+     * The level one effect can actually be set to on this beacon: the beacon's ceiling, and the
+     * effect's own unless the tier waives it. One method because the screen, the resolver and
+     * sanitize each worked this out inline - four copies that a waiver would have to reach alike.
+     */
+    public int amplifierCap(BeaconEffectDef def, ResourceKey<BeaconEffectDef> effect) {
+        return ignoresEffectCaps ? maxAmplifierFor(effect) : Math.min(def.maxAmplifier(), maxAmplifierFor(effect));
     }
 
     public double costMultiplierFor(ResourceKey<BeaconEffectDef> effect) {

@@ -1226,7 +1226,7 @@ public class PortableBeaconScreen extends AbstractContainerScreen<PortableBeacon
                 // Round and round, I to the ceiling and back to I: one button that always does
                 // something, the way a level selector in any game behaves. Right click steps back.
                 int cap = effectLookup().get(slot.effect())
-                        .map(def -> Math.min(def.maxAmplifier(), stats().maxAmplifierFor(slot.effect()))).orElse(0);
+                        .map(def -> stats().amplifierCap(def, slot.effect())).orElse(0);
                 if (cap > 0) {
                     int step = secondary ? cap : 1;
                     send(PortableBeaconMenu.ACTION_SET_AMPLIFIER, row, (slot.amplifier() + step) % (cap + 1));
@@ -1434,7 +1434,7 @@ public class PortableBeaconScreen extends AbstractContainerScreen<PortableBeacon
     }
 
     private static boolean canAmplify(BeaconEffectDef def, BeaconStats stats, ResourceKey<BeaconEffectDef> key) {
-        return Math.min(def.maxAmplifier(), stats.maxAmplifierFor(key)) > 0;
+        return stats.amplifierCap(def, key) > 0;
     }
 
     private static boolean within(int x, int y, int left, int top, int width, int height) {

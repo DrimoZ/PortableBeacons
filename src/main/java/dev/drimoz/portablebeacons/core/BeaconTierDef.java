@@ -31,6 +31,9 @@ import java.util.List;
  *                       {@code pools} belongs to this tier too
  * @param fuelMultiplier what this tier's effects cost before augments; 0 is a beacon that burns
  *                       nothing, which is all the creative beacon is
+ * @param ignoreEffectCaps whether {@code maxAmplifier} alone bounds the level, past each effect's
+ *                       own {@code max_amplifier}. The creative beacon claimed "every level" while
+ *                       its 9 was clipped to Haste V by the effect file - a player noticed
  */
 public record BeaconTierDef(
         int level,
@@ -42,7 +45,8 @@ public record BeaconTierDef(
         int auraRank,
         List<ResourceKey<BeaconEffectDef>> effectPool,
         List<String> effectPoolTags,
-        double fuelMultiplier
+        double fuelMultiplier,
+        boolean ignoreEffectCaps
 ) {
     /**
      * {@code effect_pool} as written: effect ids and {@code #pool} names in one list.
@@ -92,9 +96,11 @@ public record BeaconTierDef(
             Pool.CODEC.optionalFieldOf("effect_pool", new Pool(List.of(), List.of()))
                     .forGetter(tier -> new Pool(tier.effectPool, tier.effectPoolTags)),
             Codec.doubleRange(0.0, Double.MAX_VALUE).optionalFieldOf("fuel_multiplier", 1.0)
-                    .forGetter(BeaconTierDef::fuelMultiplier)
-    ).apply(i, (level, slots, augments, range, capacity, amplifier, rank, pool, fuel) -> new BeaconTierDef(
-            level, slots, augments, range, capacity, amplifier, rank, pool.keys(), pool.tags(), fuel)));
+                    .forGetter(BeaconTierDef::fuelMultiplier),
+            Codec.BOOL.optionalFieldOf("ignore_effect_caps", false)
+                    .forGetter(BeaconTierDef::ignoreEffectCaps)
+    ).apply(i, (level, slots, augments, range, capacity, amplifier, rank, pool, fuel, uncapped) -> new BeaconTierDef(
+            level, slots, augments, range, capacity, amplifier, rank, pool.keys(), pool.tags(), fuel, uncapped)));
 
     public BeaconTierDef {
         effectPool = List.copyOf(effectPool);
@@ -105,7 +111,7 @@ public record BeaconTierDef(
     public BeaconTierDef(int level, int effectSlots, int augmentSlots, double baseRange, int fuelCapacity,
                          int maxAmplifier, int auraRank, List<ResourceKey<BeaconEffectDef>> effectPool) {
         this(level, effectSlots, augmentSlots, baseRange, fuelCapacity, maxAmplifier, auraRank, effectPool,
-                List.of(), 1.0);
+                List.of(), 1.0, false);
     }
 
     /** A tier written before it could set its own fuel cost: it pays the standard rate. */
@@ -113,7 +119,7 @@ public record BeaconTierDef(
                          int maxAmplifier, int auraRank, List<ResourceKey<BeaconEffectDef>> effectPool,
                          List<String> effectPoolTags) {
         this(level, effectSlots, augmentSlots, baseRange, fuelCapacity, maxAmplifier, auraRank, effectPool,
-                effectPoolTags, 1.0);
+                effectPoolTags, 1.0, false);
     }
 
     /**
