@@ -3,6 +3,13 @@
 All notable changes to this project are documented here, newest first.
 Versions follow `{mod version}+{minecraft version}`.
 
+## Unreleased
+
+### Changed
+- **The Creative Beacon reaches level X on every effect.** It promised every level but each effect's
+  own `max_amplifier` still applied, so Haste stopped at V. A new tier field, `ignore_effect_caps`
+  (default false), lets a tier's `max_amplifier` override the effects' caps; the creative tier sets it.
+
 ## 2.1.0
 
 One release for **1.21.1, 26.1 and 26.2**, with the same content on all three except where a
